@@ -5,12 +5,12 @@
   {
    "id": "com.belubruh123.velvet3.jinsb",
    "name": "Velvet 3 for jinsb",
-   "version": "0.1.0",
+   "version": "0.1.1",
    "author": "NoisyFlake, belubruh123",
    "description": "Customize notification colors, corners, borders, glow and accent stripes. Experimental port targeting iOS 27.0.1.",
    "section": "Notifications",
-   "file": "packages/com.belubruh123.velvet3.jinsb-0.1.0.json",
-   "sha256": "48b79ad7d0a93206b323228ddd5de6d0cc236eff5974bdca852ecd8774df5f0e"
+   "file": "packages/com.belubruh123.velvet3.jinsb-0.1.1.json",
+   "sha256": "91dcc3cad36da645b6ae3611f085fdaf5308a79ab33e68d56e10835836f138a0"
   }
  ]
 }
