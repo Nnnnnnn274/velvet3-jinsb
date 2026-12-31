@@ -1,8 +1,8 @@
 # Velvet 3 for jinsb
 
-An experimental notification styling port targeting iOS 27.0.1.
+Notification and Control Center styling for jinsb on iOS 27.0.1.
 
-Add this URL in the **Sources** tab of jinsb, then install **Velvet 3 for jinsb**.
+Add this URL in the **Sources** tab of jinsb, then install **Velvet 3 for jinsb** or **Magma Evo for jinsb**.
 
 ```text
 https://raw.githubusercontent.com/Nnnnnnn274/velvet3-jinsb/main/repo.json
@@ -15,3 +15,11 @@ Refresh Sources and update Velvet 3. Fully quit and reopen jinsb, since an updat
 In the jinsb log, check for **Velvet 3 0.1.1** and the lines reporting a matched glass effect or the overlay position. The update has passed simulated tests. Rendering on the phone still needs verification.
 
 Based on [Velvet 3 by belubruh123](https://github.com/belubruh123/Velvet3) and [Velvet 2 by NoisyFlake](https://github.com/NoisyFlake/Velvet2). See [LICENSE](LICENSE).
+
+## Test Magma Evo 0.1.0
+
+Refresh the same feed and install **Magma Evo for jinsb**. Enable it under **Tweaks** and reopen Control Center. The initial theme includes module tints, active connectivity colors, and styling for recognized brightness, volume, and Now Playing views. Use **Liquid Glass** and **Module tint opacity** to adjust the backdrop. If a control remains unchanged, look for the `Magma Evo 0.1.0` and `Magma Evo:` lines in the jinsb log.
+
+The package passed simulated checks. iPhone rendering and the compatibility of individual Control Center views still need testing.
+
+Based on [Magma Evo by NoisyFlake](https://github.com/waruhachi/MagmaEvo/tree/86035b8). See [LICENSE](LICENSE).

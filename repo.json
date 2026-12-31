@@ -1,6 +1,6 @@
 {
  "name": "Velvet 3 for jinsb",
- "description": "Notification styling for iOS 27.0.1.",
+ "description": "Notification and Control Center styling for iOS 27.0.1.",
  "packages": [
   {
    "id": "com.belubruh123.velvet3.jinsb",
@@ -11,6 +11,16 @@
    "section": "Notifications",
    "file": "packages/com.belubruh123.velvet3.jinsb-0.1.1.json",
    "sha256": "91dcc3cad36da645b6ae3611f085fdaf5308a79ab33e68d56e10835836f138a0"
+  },
+  {
+   "id": "com.noisyflake.magmaevo.jinsb",
+   "name": "Magma Evo for jinsb",
+   "version": "0.1.0",
+   "author": "NoisyFlake",
+   "description": "Theme Control Center modules, controls, connectivity, and sliders. Experimental port targeting iOS 27.0.1.",
+   "section": "Control Center",
+   "file": "packages/com.noisyflake.magmaevo.jinsb-0.1.0.json",
+   "sha256": "fcb93c479db34c8ef5ad168f77bf1ea42f26c25f36157b2badc8c68745e77f2e"
   }
  ]
 }
