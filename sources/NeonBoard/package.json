@@ -1,0 +1,22 @@
+{
+  "id": "com.artikus.neonboard.jinsb",
+  "name": "NeonBoard for jinsb",
+  "version": "0.1.0",
+  "author": "ArtikusHG",
+  "description": "Select Home Screen icon themes, import custom IconBundles PNGs, and adjust the dock tint. Experimental port targeting iOS 27.0.1.",
+  "section": "Home Screen",
+  "prefs": [
+    { "key": "theme", "title": "Icon theme", "kind": "choice", "options": ["Neon Preview", "Custom 1", "Custom 2", "Custom 3", "Stock"], "default": "Neon Preview" },
+    { "key": "fallback", "title": "Fallback for unthemed apps", "kind": "choice", "options": ["Stock", "Neon Preview", "Custom 1", "Custom 2", "Custom 3"], "default": "Stock" },
+    { "key": "custom1", "title": "Custom 1 theme JSON", "kind": "text", "default": "" },
+    { "key": "custom2", "title": "Custom 2 theme JSON", "kind": "text", "default": "" },
+    { "key": "custom3", "title": "Custom 3 theme JSON", "kind": "text", "default": "" },
+    { "kind": "note", "title": "Convert an IconBundles folder using import_theme.mjs. Paste its JSON into a custom slot, then select that slot as the icon theme." },
+    { "key": "dockIcons", "title": "Theme dock icons", "kind": "switch", "default": true },
+    { "key": "libraryIcons", "title": "Theme App Library icons", "kind": "switch", "default": false },
+    { "key": "imageBackground", "title": "Background behind transparent PNGs (#RRGGBB)", "kind": "text", "default": "#131A29" },
+    { "key": "dockTint", "title": "Tint the dock", "kind": "switch", "default": false },
+    { "key": "dockColor", "title": "Dock tint (#RRGGBB)", "kind": "text", "default": "#757BFF" },
+    { "key": "dockOpacity", "title": "Dock tint opacity (%)", "kind": "slider", "min": 0, "max": 100, "step": 1, "default": 24 }
+  ]
+}

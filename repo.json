@@ -1,6 +1,6 @@
 {
  "name": "Velvet 3 for jinsb",
- "description": "Notification, Control Center, Lock Screen, volume HUD, and App Switcher tweaks for iOS 27.0.1.",
+ "description": "Home Screen, notification, Control Center, Lock Screen, volume HUD, and App Switcher tweaks for iOS 27.0.1.",
  "packages": [
   {
    "id": "com.belubruh123.velvet3.jinsb",
@@ -51,6 +51,16 @@
    "section": "App Switcher",
    "file": "packages/com.atar13.vaon.jinsb-0.1.0.json",
    "sha256": "110648e4608888d449fdd994c337a088100da06aaa1aa5526f7bce03b2873526"
+  },
+  {
+   "id": "com.artikus.neonboard.jinsb",
+   "name": "NeonBoard for jinsb",
+   "version": "0.1.0",
+   "author": "ArtikusHG",
+   "description": "Select Home Screen icon themes, import custom IconBundles PNGs, and adjust the dock tint. Experimental port targeting iOS 27.0.1.",
+   "section": "Home Screen",
+   "file": "packages/com.artikus.neonboard.jinsb-0.1.0.json",
+   "sha256": "f0c86c987b0a196573dd3272312280a3acfb8b7e509dec20cb9a7e575e5148cf"
   }
  ]
 }

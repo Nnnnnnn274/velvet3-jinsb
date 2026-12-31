@@ -1,6 +1,6 @@
 # Velvet 3 for jinsb
 
-Notification, Control Center, Lock Screen, volume HUD, and App Switcher tweaks for jinsb on iOS 27.0.1.
+Home Screen, notification, Control Center, Lock Screen, volume HUD, and App Switcher tweaks for jinsb on iOS 27.0.1.
 
 Add this URL in the **Sources** tab of jinsb, then install the tweak you want from the Sources list.
 
@@ -41,3 +41,7 @@ See the [settings and test instructions](sources/SmartVolumeControl3/README.md) 
 Refresh the same feed, install **Vaon for jinsb**, and enable it under **Tweaks**. Open the App Switcher and look for the battery strip at the bottom. Connect an accessory that appears in the system Batteries widget to check its level in the strip.
 
 See the [Vaon settings and test instructions](sources/Vaon/README.md) and [MIT license](sources/Vaon/LICENSE).
+
+## Test NeonBoard 0.1.0
+
+Refresh the same feed, install **NeonBoard for jinsb**, and enable it under **Tweaks**. Return to the Home Screen and check Safari, Settings, Messages, or Phone for the preview theme. Use **Icon theme** to select a custom slot. The [NeonBoard guide](sources/NeonBoard/README.md) includes the IconBundles converter and import instructions.
