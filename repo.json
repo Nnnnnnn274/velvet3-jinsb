@@ -1,6 +1,6 @@
 {
  "name": "Velvet 3 for jinsb",
- "description": "Notification, Control Center, and Lock Screen styling for iOS 27.0.1.",
+ "description": "Notification and Control Center styling for iOS 27.0.1.",
  "packages": [
   {
    "id": "com.belubruh123.velvet3.jinsb",
@@ -21,16 +21,6 @@
    "section": "Control Center",
    "file": "packages/com.noisyflake.magmaevo.jinsb-0.1.0.json",
    "sha256": "fcb93c479db34c8ef5ad168f77bf1ea42f26c25f36157b2badc8c68745e77f2e"
-  },
-  {
-   "id": "love.litten.dress.jinsb",
-   "name": "Dress for jinsb",
-   "version": "0.1.0",
-   "author": "Litten",
-   "description": "Customize the Lock Screen clock, date, Quick Actions, and other visual elements. Experimental port targeting iOS 27.0.1.",
-   "section": "Lock Screen",
-   "file": "packages/love.litten.dress.jinsb-0.1.0.json",
-   "sha256": "57f6d1a94c3f43f9c5b2266aa2c497c69ce51e0a2acb931766bb6b12a90842ac"
   }
  ]
 }
