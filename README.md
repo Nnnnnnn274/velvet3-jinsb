@@ -1,8 +1,8 @@
 # Velvet 3 for jinsb
 
-Notification and Control Center styling for jinsb on iOS 27.0.1.
+Notification, Control Center, and Lock Screen styling for jinsb on iOS 27.0.1.
 
-Add this URL in the **Sources** tab of jinsb, then install **Velvet 3 for jinsb** or **Magma Evo for jinsb**.
+Add this URL in the **Sources** tab of jinsb, then install **Velvet 3 for jinsb**, **Magma Evo for jinsb**, or **Dress for jinsb**.
 
 ```text
 https://raw.githubusercontent.com/Nnnnnnn274/velvet3-jinsb/main/repo.json
@@ -23,3 +23,11 @@ Refresh the same feed and install **Magma Evo for jinsb**. Enable it under **Twe
 The package passed simulated checks. iPhone rendering and the compatibility of individual Control Center views still need testing.
 
 Based on [Magma Evo by NoisyFlake](https://github.com/waruhachi/MagmaEvo/tree/86035b8). See [LICENSE](LICENSE).
+
+## Test Dress 0.1.0
+
+Refresh the same feed, install **Dress for jinsb**, and enable it under **Tweaks**. Set **Clock opacity** to **60%**, then turn off and wake the screen to check the clock. The default purple Quick Action tint provides a second check when the bottom controls are present.
+
+Dress includes clock and date styling, Quick Action glass and tint opacity, and settings for recognized home bar, lock icon, swipe hint, and notification views. The package passed simulated checks and still needs an iPhone test. The jinsb log starts with `Dress 0.1.0`.
+
+Based on [Dress by Litten](https://github.com/kritanta-ios-tweaks/Dress/tree/45f73eb7159d986f2a4dfb20db1c080a528bd118). See the [Dress MIT license](licenses/Dress.txt).
