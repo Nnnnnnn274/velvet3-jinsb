@@ -15,11 +15,11 @@
   let scheduled = false;
   let changingGrid = false;
   let switcher;
+  let appeared;
   let battery;
   let panel;
   let settings;
   let colors;
-  let sampledAt = 0;
 
   function reportOnce(key, message) {
     if (logged.has(key)) return;
@@ -81,16 +81,25 @@
   }
 
   function connectedBatteryDevices() {
-    if (!battery) {
-      const klass = cls(batteryName);
-      battery = read(klass, "_sharedPowerSourceController") || read(klass, "sharedInstance");
+    const klass = cls(batteryName);
+    for (const selector of ["_sharedPowerSourceController", "sharedInstance"]) {
+      battery ||= read(klass, selector);
+      const devices = read(battery, "connectedDevices");
+      if (Array.isArray(devices)) {
+        reportOnce("battery", "found the system battery source.");
+        return devices.slice(0, 30);
+      }
+      if (isKind(devices, "NSArray")) {
+        const count = read(devices, "count");
+        if (Number.isInteger(count) && count >= 0) {
+          reportOnce("battery", "found the system battery source.");
+          const result = [];
+          for (let index = 0; index < Math.min(30, count); index += 1) result.push(devices.objectAtIndex_(index));
+          return result;
+        }
+      }
+      battery = null;
     }
-    const devices = read(battery, "connectedDevices");
-    if (Array.isArray(devices)) {
-      reportOnce("battery", "found the system battery source.");
-      return devices;
-    }
-    battery = null;
     reportOnce("no-battery", "the system accessory battery source is unavailable.");
     return null;
   }
@@ -102,10 +111,17 @@
   function internalFallback() {
     const phone = read(cls("UIDevice"), "currentDevice");
     const level = read(phone, "batteryLevel");
-    if (typeof level !== "number" || level < 0 || level > 1) return null;
     const state = read(phone, "batteryState");
-    return { key: "internal", name: thisDeviceName(), level: Math.round(level * 100), internal: true, connected: true,
-      charging: state === 2 || state === 3 };
+    const row = { key: "internal", name: thisDeviceName(), internal: true, connected: true, charging: state === 2 || state === 3 };
+    if (Number.isFinite(level) && level >= 0 && level <= 1) return { ...row, level: Math.round(level * 100) };
+    for (const meter of views("_UIBatteryView")) {
+      if (!read(meter, "window") || read(meter, "isHidden")) continue;
+      const value = read(meter, "chargePercent");
+      if (!Number.isFinite(value) || value <= 0 || value > 1) continue;
+      reportOnce("status-battery", "read this device's battery from the status bar.");
+      return { ...row, level: Math.round(value * 100) };
+    }
+    return null;
   }
 
   function dataFor(deviceObject) {
@@ -123,10 +139,9 @@
   }
 
   function collect() {
-    sampledAt = Date.now();
     const fresh = new Map();
     const devices = connectedBatteryDevices();
-    for (const object of (devices || []).slice(0, 30)) {
+    for (const object of devices || []) {
       const row = dataFor(object);
       if (!row || !row.connected) continue;
       fresh.set(row.key, row);
@@ -419,11 +434,13 @@
   function register() {
     if (!hooks.has(switcherName) && cls(switcherName)) {
       hooks.add(switcherName);
-      for (const selector of ["viewDidLayoutSubviews", "viewDidAppear:", "viewDidDisappear:", "_updateDisplayLayoutElementForLayoutState:"]) {
+      reportOnce("switcher-class", "found the App Switcher controller class.");
+      for (const selector of ["viewDidAppear:", "viewWillDisappear:", "viewDidDisappear:"]) {
         hook(switcherName, selector, (self, original) => {
           const result = original();
           if (isKind(self, switcherName)) {
             switcher = self;
+            appeared = selector === "viewDidAppear:" ? self : null;
             schedule();
           }
           return result;
@@ -440,19 +457,52 @@
     }
   }
 
+  function onscreen(view) {
+    const window = read(view, "window");
+    if (!window || read(window, "isHidden")) return false;
+    for (let node = view, depth = 0; node && depth < 12; node = read(node, "superview"), depth += 1) {
+      const alpha = read(node, "alpha");
+      if (read(node, "isHidden") || (typeof alpha === "number" && alpha < 0.02)) return false;
+      if (same(node, window)) return true;
+    }
+    return false;
+  }
+
+  function pageHost(root) {
+    for (const page of views("SBAppSwitcherPageView").slice(0, 8)) {
+      if (!onscreen(page)) continue;
+      const window = read(page, "window");
+      const viewport = read(window, "bounds");
+      if (!Array.isArray(viewport) || viewport.length !== 4) continue;
+      let candidate;
+      for (let node = read(page, "superview"), depth = 0; node && depth < 10 && !same(node, window); node = read(node, "superview"), depth += 1) {
+        if (same(node, root)) return root;
+        const name = String(read(node, "class") || "");
+        if (!/Switcher/.test(name)) continue;
+        const rect = read(node, "bounds");
+        if (Array.isArray(rect) && rect[2] >= viewport[2] * 0.75 && rect[3] >= viewport[3] * 0.65) candidate = node;
+      }
+      if (candidate) return candidate;
+    }
+    return null;
+  }
+
   function refresh() {
     if (!active) return;
     try {
       register();
       const controller = read(cls(switcherName), "sharedInstance") || switcher;
-      const visible = read(controller, "isMainSwitcherVisible") ?? read(controller, "isAnySwitcherVisible");
-      const host = visible ? read(controller, "viewIfLoaded") || read(controller, "view") : null;
-      applyGrid(controller, visible);
-      if (!host || !host.window() || host.isHidden()) {
+      const visible = !!(read(controller, "isMainSwitcherVisible") || read(controller, "isAnySwitcherVisible") || same(appeared, controller) && !!controller);
+      const root = read(controller, "viewIfLoaded") || (visible ? read(controller, "view") : null);
+      const direct = visible && onscreen(root) ? root : null;
+      const host = direct || pageHost(root);
+      try { applyGrid(controller, visible || !!host); }
+      catch (_) { reportOnce("grid-apply", "the native grid setting could not be applied."); }
+      if (!host) {
         removePanel();
-        if (settings.history && Date.now() - sampledAt > 12000) collect();
         return;
       }
+      reportOnce("host", direct ? "attached through the visible App Switcher controller." : "attached through the App Switcher page hierarchy.");
       paintPanel(host, collect());
     } catch (_) {
       removePanel();
@@ -479,7 +529,7 @@
     log("Vaon: drawing classes are unavailable.");
     return;
   }
-  log("Vaon 0.1.0: running on iOS " + device.system + ".");
+  log("Vaon 0.1.1: running on iOS " + device.system + ".");
   onPrefs(preferencesChanged);
   onSwitch(enabled => {
     active = enabled;
@@ -490,6 +540,6 @@
       restoreGrid();
     }
   });
-  every(2, refresh);
+  every(3, refresh);
   preferencesChanged();
 })();

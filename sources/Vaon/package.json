@@ -1,7 +1,7 @@
 {
   "id": "com.atar13.vaon.jinsb",
   "name": "Vaon for jinsb",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "atar13, SingleKeycap",
   "section": "App Switcher",
   "description": "Show iPhone and accessory battery levels in the App Switcher, with charging rings and last-seen levels. Experimental port targeting iOS 27.0.1.",

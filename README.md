@@ -36,12 +36,12 @@ Refresh the same feed, install **SmartVolumeControl3 for jinsb**, and enable it 
 
 See the [settings and test instructions](sources/SmartVolumeControl3/README.md) and [MIT license](sources/SmartVolumeControl3/LICENSE). The package passed simulated checks and still needs an iPhone test.
 
-## Test Vaon 0.1.0
+## Test Vaon 0.1.1
 
-Refresh the same feed, install **Vaon for jinsb**, and enable it under **Tweaks**. Open the App Switcher and look for the battery strip at the bottom. Connect an accessory that appears in the system Batteries widget to check its level in the strip.
+Refresh the same feed, update **Vaon for jinsb**, fully quit and reopen jinsb, and enable the tweak under **Tweaks**. Open the App Switcher and look for the battery strip at the bottom. Connect an accessory that appears in the system Batteries widget to check its level in the strip.
 
 See the [Vaon settings and test instructions](sources/Vaon/README.md) and [MIT license](sources/Vaon/LICENSE).
 
-## Test NeonBoard 0.1.0
+## Test NeonBoard 0.1.1
 
-Refresh the same feed, install **NeonBoard for jinsb**, and enable it under **Tweaks**. Return to the Home Screen and check Safari, Settings, Messages, or Phone for the preview theme. Use **Icon theme** to select a custom slot. The [NeonBoard guide](sources/NeonBoard/README.md) includes the IconBundles converter and import instructions.
+Refresh the same feed, update **NeonBoard for jinsb**, and fully quit and reopen jinsb. Enable NeonBoard, then check Safari, Settings, Messages, or Phone on the Home Screen. Use **Icon theme** to select a custom slot. The [NeonBoard guide](sources/NeonBoard/README.md) explains direct folder import in a build of jinsb with the [Files picker patch](sources/NeonBoard/jinsb-folder-import.patch).

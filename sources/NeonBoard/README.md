@@ -4,9 +4,15 @@ This iOS 27.0.1 test build brings selectable Home Screen icon themes and optiona
 
 ## Try it
 
-Refresh the existing [GitHub feed](https://raw.githubusercontent.com/Nnnnnnn274/velvet3-jinsb/main/repo.json), install **NeonBoard for jinsb**, and enable it under **Tweaks**. Return to the Home Screen and check Safari, Settings, Messages, or Phone. **Neon Preview** uses colored glyphs for those apps and several other system apps. Select **Stock** to restore the stock icons. Dock icons are included by default. App Library icons and dock tint are optional.
+Refresh the existing [GitHub feed](https://raw.githubusercontent.com/Nnnnnnn274/velvet3-jinsb/main/repo.json) and update **NeonBoard for jinsb** to **0.1.1**. Fully quit and reopen jinsb so it reloads the updated script. Enable NeonBoard, return to the Home Screen, and check Safari, Settings, Messages, or Phone. **Neon Preview** styles a set of system apps. Select **Stock** to restore the stock icons. Dock icons are included by default. App Library icons and dock tint are optional.
 
-## Select a custom theme
+## Import a theme in jinsb
+
+A jinsb build that includes the [Files picker patch](jinsb-folder-import.patch) shows a folder picker when you tap **Custom 1 theme**, **Custom 2 theme**, or **Custom 3 theme**. Choose an extracted `.theme` folder or its `IconBundles` folder, then select that slot in **Icon theme**. Jinsb reads the selected folder and prepares the PNGs locally. It keeps the previous theme if an import fails or is canceled.
+
+The picker accepts up to 160 app icons per folder and stores them within the slot's 1.5 MB limit. It reduces large PNGs to fit where possible. The patch is for the [jinsb app source at d1157e7](https://github.com/34306/jinsb/tree/d1157e7ccbe0d383ca7b37b52d8e255390ffac27). The Sources update works on stock jinsb, which displays editable text fields for the custom slots. The picker requires an app build with the patch.
+
+## Import on stock jinsb
 
 1. Extract the theme you want to use. Locate the `IconBundles` folder, usually inside `Theme Name.theme`.
 2. With Node.js 20 or later, run the [converter](import_theme.mjs) on that folder or its enclosing `.theme` folder.
@@ -32,6 +38,6 @@ You can also paste a small JSON theme directly. A `false` rule keeps one app's s
 
 Imported artwork is local. This build supports PNG icon replacements on recognized SpringBoard Home Screen, dock, folder, and optional App Library icon views. A supplied Clock or Calendar PNG is static. Support for themed fonts, sounds, Settings icons, badge and folder artwork, live Clock and Calendar layers, and in-app resources is outside this build. The original theme's broader asset loader depended on system theme folders and icon caches.
 
-The package has passed simulated checks. On-device rendering still needs testing. If no icon changes, check the jinsb log for `NeonBoard 0.1.0`, the custom slot result if one is selected, and the lines that report finding Home Screen icon views and applying a theme.
+The 0.1.1 script keeps its artwork separate from the icon image view, applies icons in batches, and removes its artwork when SpringBoard recycles an icon view. The script has passed simulated checks. On-device rendering and the native folder picker still need testing. If no icon changes, check the jinsb log for `NeonBoard 0.1.1`, the custom slot result if one is selected, and the lines that report finding Home Screen icon views and applying a theme.
 
 Adapted from [NeonBoard by ArtikusHG](https://github.com/ArtikusHG/NeonBoard/tree/668c27badd24048550a383e62b5e0bcdff9e89b9). See the [GPL-3.0 license](LICENSE).

@@ -1,0 +1,289 @@
+diff --git a/jinsb/PrefsUI.m b/jinsb/PrefsUI.m
+--- a/jinsb/PrefsUI.m
++++ b/jinsb/PrefsUI.m
+@@ -5,10 +5,15 @@
+ #import "Sources.h"
+ #import "Script.h"
+ #import "AppInject.h"
++#import "ThemeFolderImport.h"
+ 
++@import UniformTypeIdentifiers;
++
+ // ---------------- one tweak's settings ----------------
+-@interface TweakPrefsViewController () <UITextFieldDelegate>
++@interface TweakPrefsViewController () <UITextFieldDelegate, UIDocumentPickerDelegate>
+ @property (nonatomic, copy) NSString *tweak;
++@property (nonatomic, copy) NSString *pendingThemeSlot;
++@property (nonatomic) BOOL importingTheme;
+ @end
+ 
+ @implementation TweakPrefsViewController { NSArray<NSDictionary *> *_rows; }
+@@ -30,8 +35,16 @@
+ static NSString *number_text(double v, double step) { return step >= 1 ? [NSString stringWithFormat:@"%.0f", v] : [NSString stringWithFormat:@"%.1f", v]; }
+ - (UITableViewCell *)tableView:(UITableView *)tv cellForRowAtIndexPath:(NSIndexPath *)ip {
+     NSDictionary *r = [self settings][ip.row]; NSString *key = r[@"key"]; PrefKind kind = [r[@"kind"] integerValue]; id value = prefs_get(_tweak, key);
+-    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
++    BOOL isFolderSlot = kind == PrefText && [r[@"themeFolder"] boolValue];
++    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:isFolderSlot ? UITableViewCellStyleSubtitle : UITableViewCellStyleDefault reuseIdentifier:nil];
+     cell.selectionStyle = UITableViewCellSelectionStyleNone; cell.textLabel.text = T(r[@"title"]); cell.textLabel.numberOfLines = 0;
++    if (isFolderSlot) {
++        cell.selectionStyle = UITableViewCellSelectionStyleDefault;
++        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
++        cell.detailTextLabel.text = theme_folder_title(value) ?: T(@"Choose a .theme or IconBundles folder");
++        cell.detailTextLabel.textColor = UIColor.secondaryLabelColor;
++        return cell;
++    }
+     __weak typeof(self) me = self; NSString *tweak = _tweak;
+     if (kind == PrefSwitch) {
+         UISwitch *sw = [UISwitch new]; sw.on = [value boolValue];
+@@ -74,6 +87,47 @@
+     }
+     return cell;
+ }
++- (void)tableView:(UITableView *)tv didSelectRowAtIndexPath:(NSIndexPath *)ip {
++    [tv deselectRowAtIndexPath:ip animated:YES];
++    NSDictionary *r = [self settings][ip.row];
++    if (![r[@"themeFolder"] boolValue] || self.importingTheme) return;
++    [self.view endEditing:YES];
++    self.pendingThemeSlot = r[@"key"];
++    UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[UTTypeFolder] asCopy:NO];
++    picker.delegate = self;
++    picker.allowsMultipleSelection = NO;
++    [self presentViewController:picker animated:YES completion:nil];
++}
++- (void)documentPickerWasCancelled:(UIDocumentPickerViewController *)controller {
++    self.pendingThemeSlot = nil;
++}
++- (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
++    NSString *key = self.pendingThemeSlot;
++    self.pendingThemeSlot = nil;
++    NSURL *url = urls.firstObject;
++    if (!key || !url || self.importingTheme) return;
++    self.importingTheme = YES;
++    NSString *tweak = self.tweak;
++    BOOL iPad = UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad;
++    __weak typeof(self) weakSelf = self;
++    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
++        NSError *error = nil;
++        NSString *theme = theme_folder_import(url, iPad, &error);
++        dispatch_async(dispatch_get_main_queue(), ^{
++            TweakPrefsViewController *owner = weakSelf;
++            if (owner) owner.importingTheme = NO;
++            if (theme) {
++                prefs_set(tweak, key, theme);
++                [owner.tableView reloadData];
++            } else if (owner.viewIfLoaded.window) {
++                UIAlertController *alert = [UIAlertController alertControllerWithTitle:T(@"Couldn’t import the theme")
++                    message:error.localizedDescription preferredStyle:UIAlertControllerStyleAlert];
++                [alert addAction:[UIAlertAction actionWithTitle:T(@"OK") style:UIAlertActionStyleDefault handler:nil]];
++                [owner presentViewController:alert animated:YES completion:nil];
++            }
++        });
++    });
++}
+ - (BOOL)textFieldShouldReturn:(UITextField *)field { [field resignFirstResponder]; return YES; }
+ @end
+ 
+diff --git a/jinsb/Sources.m b/jinsb/Sources.m
+--- a/jinsb/Sources.m
++++ b/jinsb/Sources.m
+@@ -220,7 +220,10 @@
+             case PrefSlider: { double lo = [r[@"min"] respondsToSelector:@selector(doubleValue)] ? [r[@"min"] doubleValue] : 0, hi = [r[@"max"] respondsToSelector:@selector(doubleValue)] ? [r[@"max"] doubleValue] : 1;
+                 if (hi <= lo) continue; double step = [r[@"step"] respondsToSelector:@selector(doubleValue)] ? [r[@"step"] doubleValue] : 0; if (step <= 0) step = (hi - lo) / 100;
+                 double d = [def respondsToSelector:@selector(doubleValue)] ? [def doubleValue] : lo; m[@"min"] = @(lo); m[@"max"] = @(hi); m[@"step"] = @(step); m[@"default"] = @(MIN(hi, MAX(lo, d))); break; }
+-            case PrefText: m[@"default"] = text(def) ?: @""; break;
++            case PrefText:
++                m[@"default"] = text(def) ?: @"";
++                if ([r[@"themeFolder"] isEqual:@YES]) m[@"themeFolder"] = @YES;
++                break;
+             case PrefChoice: { NSMutableArray *options = [NSMutableArray array]; if ([r[@"options"] isKindOfClass:NSArray.class]) for (id o in r[@"options"]) if (text(o)) [options addObject:text(o)];
+                 if (!options.count) continue; m[@"options"] = options; m[@"default"] = text(def) && [options containsObject:text(def)] ? text(def) : options[0]; break; }
+             case PrefNote: m[@"default"] = @""; break;
+diff --git a/jinsb/ThemeFolderImport.h b/jinsb/ThemeFolderImport.h
+new file mode 100644
+--- /dev/null
++++ b/jinsb/ThemeFolderImport.h
+@@ -0,0 +1,5 @@
++// Folder import for an explicitly selected local IconBundles theme.
++#import <Foundation/Foundation.h>
++
++NSString *theme_folder_import(NSURL *url, BOOL iPad, NSError **error);
++NSString *theme_folder_title(id preference);
+diff --git a/jinsb/ThemeFolderImport.m b/jinsb/ThemeFolderImport.m
+new file mode 100644
+--- /dev/null
++++ b/jinsb/ThemeFolderImport.m
+@@ -0,0 +1,173 @@
++// Folder import for an explicitly selected local IconBundles theme.
++#import "ThemeFolderImport.h"
++#import "Prefs.h"
++
++@import ImageIO;
++@import UniformTypeIdentifiers;
++
++static const NSUInteger MaxThemeLength = 1500000;
++static const NSUInteger MaxIconFileBytes = 2 * 1024 * 1024;
++static const NSUInteger MaxIcons = 160;
++
++static NSError *theme_error(NSString *message) {
++    return [NSError errorWithDomain:@"jinsb.ThemeFolderImport" code:1 userInfo:@{NSLocalizedDescriptionKey: message}];
++}
++
++static NSURL *icon_folder(NSURL *selected) {
++    NSNumber *isDirectory = nil, *isLink = nil;
++    if (![selected getResourceValue:&isDirectory forKey:NSURLIsDirectoryKey error:nil] || !isDirectory.boolValue) return nil;
++    if ([selected.lastPathComponent caseInsensitiveCompare:@"IconBundles"] == NSOrderedSame) return selected;
++    NSURL *icons = [selected URLByAppendingPathComponent:@"IconBundles" isDirectory:YES];
++    if (![icons getResourceValue:&isDirectory forKey:NSURLIsDirectoryKey error:nil] || !isDirectory.boolValue) return nil;
++    if (![icons getResourceValue:&isLink forKey:NSURLIsSymbolicLinkKey error:nil] || isLink.boolValue) return nil;
++    return icons;
++}
++
++static NSDictionary *icon_variant(NSString *filename, BOOL iPad) {
++    if ([filename.pathExtension caseInsensitiveCompare:@"png"] != NSOrderedSame) return nil;
++    NSString *name = filename.stringByDeletingPathExtension.lowercaseString;
++    NSUInteger scale = 1;
++    BOOL specific = NO;
++    for (NSUInteger index = 0; index < 2; index++) {
++        if ([name hasSuffix:@"@3x"] || [name hasSuffix:@"@2x"] || [name hasSuffix:@"@1x"]) {
++            scale = [name characterAtIndex:name.length - 2] - '0';
++            name = [name substringToIndex:name.length - 3];
++        } else if ([name hasSuffix:@"~iphone"] || [name hasSuffix:@"~ipad"]) {
++            BOOL isPadVariant = [name hasSuffix:@"~ipad"];
++            if (isPadVariant != iPad) return nil;
++            specific = YES;
++            name = [name substringToIndex:name.length - (isPadVariant ? 5 : 7)];
++        }
++    }
++    BOOL large = [name hasSuffix:@"-large"];
++    if (large) name = [name substringToIndex:name.length - 6];
++    if (name.length > 160 || [name rangeOfString:@"^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
++        options:NSRegularExpressionSearch].location == NSNotFound) return nil;
++    NSUInteger score = (large ? 16 : 0) + (scale == 3 ? 8 : 0) + (specific ? 4 : 0) + scale;
++    return @{@"id": name, @"score": @(score)};
++}
++
++static NSData *png_data(NSURL *url, NSUInteger maxSide) {
++    NSNumber *length = nil, *regular = nil, *link = nil;
++    if (![url getResourceValue:&regular forKey:NSURLIsRegularFileKey error:nil] || !regular.boolValue ||
++        ![url getResourceValue:&link forKey:NSURLIsSymbolicLinkKey error:nil] || link.boolValue ||
++        ![url getResourceValue:&length forKey:NSURLFileSizeKey error:nil] || length.unsignedLongLongValue > MaxIconFileBytes) return nil;
++
++    NSData *original = [NSData dataWithContentsOfURL:url options:NSDataReadingMappedIfSafe error:nil];
++    if (!original.length || original.length > MaxIconFileBytes) return nil;
++    NSDictionary *noCache = @{(__bridge NSString *)kCGImageSourceShouldCache: @NO};
++    CGImageSourceRef decoder = CGImageSourceCreateWithData((__bridge CFDataRef)original, (__bridge CFDictionaryRef)noCache);
++    if (!decoder) return nil;
++    CFStringRef pngType = (__bridge CFStringRef)UTTypePNG.identifier;
++    CFStringRef kind = CGImageSourceGetType(decoder);
++    if (!kind || !CFEqual(kind, pngType)) { CFRelease(decoder); return nil; }
++    NSDictionary *props = CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(decoder, 0, NULL));
++    NSUInteger width = [props[(__bridge NSString *)kCGImagePropertyPixelWidth] unsignedIntegerValue];
++    NSUInteger height = [props[(__bridge NSString *)kCGImagePropertyPixelHeight] unsignedIntegerValue];
++    if (!width || !height || width > 4096 || height > 4096) { CFRelease(decoder); return nil; }
++
++    NSDictionary *options = @{(__bridge NSString *)kCGImageSourceCreateThumbnailFromImageAlways: @YES,
++        (__bridge NSString *)kCGImageSourceCreateThumbnailWithTransform: @YES,
++        (__bridge NSString *)kCGImageSourceThumbnailMaxPixelSize: @(maxSide)};
++    CGImageRef image = CGImageSourceCreateThumbnailAtIndex(decoder, 0, (__bridge CFDictionaryRef)options);
++    CFRelease(decoder);
++    if (!image) return nil;
++    NSMutableData *encoded = [NSMutableData data];
++    CGImageDestinationRef encoder = CGImageDestinationCreateWithData((__bridge CFMutableDataRef)encoded, pngType, 1, NULL);
++    if (!encoder) { CGImageRelease(image); return nil; }
++    CGImageDestinationAddImage(encoder, image, NULL);
++    BOOL complete = CGImageDestinationFinalize(encoder);
++    CFRelease(encoder);
++    CGImageRelease(image);
++    return complete ? encoded : nil;
++}
++
++static NSString *pack_icons(NSURL *root, BOOL iPad, NSError **error) {
++    NSURL *folder = icon_folder(root);
++    if (!folder) { if (error) *error = theme_error(T(@"This folder doesn’t contain an IconBundles folder.")); return nil; }
++    NSURL *titleURL = [folder isEqual:root] ? folder.URLByDeletingLastPathComponent : root;
++    NSString *title = titleURL.lastPathComponent;
++    if ([title.pathExtension caseInsensitiveCompare:@"theme"] == NSOrderedSame) title = title.stringByDeletingPathExtension;
++    if (!title.length) title = T(@"Imported theme");
++    if (title.length > 80) title = [title substringWithRange:[title rangeOfComposedCharacterSequencesForRange:NSMakeRange(0, 80)]];
++
++    NSDirectoryEnumerator<NSURL *> *files = [NSFileManager.defaultManager enumeratorAtURL:folder
++        includingPropertiesForKeys:@[NSURLFileSizeKey, NSURLIsRegularFileKey, NSURLIsSymbolicLinkKey]
++        options:NSDirectoryEnumerationSkipsSubdirectoryDescendants | NSDirectoryEnumerationSkipsHiddenFiles errorHandler:nil];
++    NSMutableDictionary<NSString *, NSMutableArray *> *variants = [NSMutableDictionary dictionary];
++    NSUInteger inspected = 0;
++    for (NSURL *file in files) {
++        if (++inspected > 5000) { if (error) *error = theme_error(T(@"This folder contains too many files.")); return nil; }
++        NSDictionary *candidate = icon_variant(file.lastPathComponent, iPad);
++        if (!candidate) continue;
++        NSString *identifier = candidate[@"id"];
++        if (!variants[identifier]) variants[identifier] = [NSMutableArray array];
++        [variants[identifier] addObject:@{@"score": candidate[@"score"], @"url": file}];
++    }
++    if (variants.count > MaxIcons) { if (error) *error = theme_error(T(@"This theme has more than 160 app icons. Use a smaller IconBundles folder.")); return nil; }
++    NSArray *ids = [variants.allKeys sortedArrayUsingSelector:@selector(compare:)];
++    for (NSNumber *scale in @[@144, @96, @72]) {
++        @autoreleasepool {
++            NSMutableDictionary *icons = [NSMutableDictionary dictionary];
++            NSUInteger budget = 0;
++            for (NSString *identifier in ids) {
++                @autoreleasepool {
++                    NSArray *ordered = [variants[identifier] sortedArrayUsingDescriptors:@[
++                        [NSSortDescriptor sortDescriptorWithKey:@"score" ascending:NO],
++                        [NSSortDescriptor sortDescriptorWithKey:@"url.lastPathComponent" ascending:YES]]];
++                    for (NSDictionary *file in ordered) {
++                        NSData *data = png_data(file[@"url"], scale.unsignedIntegerValue);
++                        if (!data || data.length > 270000) continue;
++                        NSString *png = [data base64EncodedStringWithOptions:0];
++                        budget += png.length + identifier.length + 20;
++                        icons[identifier] = @{@"png": png};
++                        break;
++                    }
++                }
++                if (budget > MaxThemeLength) break;
++            }
++            if (budget > MaxThemeLength) continue;
++            if (!icons.count) break;
++            NSData *nameData = [NSJSONSerialization dataWithJSONObject:title options:NSJSONWritingFragmentsAllowed error:nil];
++            NSData *iconData = [NSJSONSerialization dataWithJSONObject:icons options:NSJSONWritingWithoutEscapingSlashes error:nil];
++            NSString *name = [[NSString alloc] initWithData:nameData encoding:NSUTF8StringEncoding];
++            NSString *body = [[NSString alloc] initWithData:iconData encoding:NSUTF8StringEncoding];
++            if (!name || !body) break;
++            NSString *theme = [NSString stringWithFormat:@"{\"name\":%@,\"icons\":%@}", name, body];
++            if (theme.length <= MaxThemeLength) return theme;
++        }
++    }
++    if (error) *error = theme_error(T(@"The theme has no supported PNG icons or won’t fit in this slot."));
++    return nil;
++}
++
++NSString *theme_folder_import(NSURL *url, BOOL iPad, NSError **error) {
++    BOOL scoped = [url startAccessingSecurityScopedResource];
++    NSFileCoordinator *coordinator = [[NSFileCoordinator alloc] initWithFilePresenter:nil];
++    __block NSString *theme = nil;
++    __block NSError *readError = nil;
++    NSError *coordinationError = nil;
++    @try {
++        [coordinator coordinateReadingItemAtURL:url options:0 error:&coordinationError byAccessor:^(NSURL *selected) {
++            theme = pack_icons(selected, iPad, &readError);
++        }];
++    } @finally {
++        if (scoped) [url stopAccessingSecurityScopedResource];
++    }
++    if (!theme && error) *error = coordinationError ?: readError ?: theme_error(T(@"The theme folder couldn’t be read."));
++    return theme;
++}
++
++NSString *theme_folder_title(id preference) {
++    if (![preference isKindOfClass:NSString.class] || ![preference length]) return nil;
++    NSString *value = preference;
++    NSString *prefix = @"{\"name\":";
++    if (![value hasPrefix:prefix]) return T(@"Custom theme loaded");
++    NSRange limit = NSMakeRange(prefix.length, MIN(value.length - prefix.length, 1024));
++    NSRange suffix = [value rangeOfString:@",\"icons\":" options:0 range:limit];
++    if (suffix.location == NSNotFound) return T(@"Custom theme loaded");
++    NSString *fragment = [value substringWithRange:NSMakeRange(prefix.length, suffix.location - prefix.length)];
++    id name = [NSJSONSerialization JSONObjectWithData:[fragment dataUsingEncoding:NSUTF8StringEncoding]
++        options:NSJSONReadingFragmentsAllowed error:nil];
++    return [name isKindOfClass:NSString.class] && [name length] ? name : T(@"Custom theme loaded");
++}

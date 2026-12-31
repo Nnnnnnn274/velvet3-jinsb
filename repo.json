@@ -45,22 +45,22 @@
   {
    "id": "com.atar13.vaon.jinsb",
    "name": "Vaon for jinsb",
-   "version": "0.1.0",
+   "version": "0.1.1",
    "author": "atar13, SingleKeycap",
    "description": "Show iPhone and accessory battery levels in the App Switcher, with charging rings and last-seen levels. Experimental port targeting iOS 27.0.1.",
    "section": "App Switcher",
-   "file": "packages/com.atar13.vaon.jinsb-0.1.0.json",
-   "sha256": "110648e4608888d449fdd994c337a088100da06aaa1aa5526f7bce03b2873526"
+   "file": "packages/com.atar13.vaon.jinsb-0.1.1.json",
+   "sha256": "457ed7f5437d28c929449924e2efb8765bac5590bc8a66ae92ce1e9f77ff507d"
   },
   {
    "id": "com.artikus.neonboard.jinsb",
    "name": "NeonBoard for jinsb",
-   "version": "0.1.0",
+   "version": "0.1.1",
    "author": "ArtikusHG",
    "description": "Select Home Screen icon themes, import custom IconBundles PNGs, and adjust the dock tint. Experimental port targeting iOS 27.0.1.",
    "section": "Home Screen",
-   "file": "packages/com.artikus.neonboard.jinsb-0.1.0.json",
-   "sha256": "f0c86c987b0a196573dd3272312280a3acfb8b7e509dec20cb9a7e575e5148cf"
+   "file": "packages/com.artikus.neonboard.jinsb-0.1.1.json",
+   "sha256": "81de9caf41b21260b61082393cd0ebde8e68e377cae2dfcc366c2cd2ab61b4be"
   }
  ]
 }

@@ -13,10 +13,10 @@
   const bundlePattern = /^[a-z0-9][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)+$/i;
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   const iconRecords = new Map(), dockRecords = new Map(), slots = new Map(), logged = new Set();
-  const queuedIcons = [];
   let settings;
   let active = true;
-  let scheduled = false;
+  let sweepGeneration = 0;
+  let sweepRunning = false;
   let hooksInstalled = false;
 
   const preview = new Map(Object.entries({
@@ -34,8 +34,16 @@
     "com.apple.notes": ["note.text", "453818", "FFE280"],
     "com.apple.weather": ["cloud.sun.fill", "25354D", "9DD8FF"],
     "com.apple.calculator": ["plus.forwardslash.minus", "443027", "FFC18C"],
-    "com.apple.shortcuts": ["square.on.square", "382351", "BCA0FF"]
-  }).map(([id, [symbol, background, foreground]]) => [id, { symbol, background, foreground }]));
+    "com.apple.shortcuts": ["square.on.square", "382351", "BCA0FF"],
+    "com.apple.Health": ["heart.fill", "47272E", "FF9EB6"],
+    "com.apple.reminders": ["checklist", "1D3445", "88D8FF"],
+    "com.apple.DocumentsApp": ["folder.fill", "1B3948", "7BE1FF"],
+    "com.apple.findmy": ["location.fill", "193C38", "82FFCA"],
+    "com.apple.mobilecal": ["calendar", "452B38", "FFABBC"],
+    "com.apple.podcasts": ["mic.fill", "332851", "D6ACFF"],
+    "com.apple.news": ["newspaper", "413039", "FFC5D3"],
+    "com.apple.Passbook": ["wallet.bifold.fill", "27364B", "A8DCFF"]
+  }).map(([id, [symbol, background, foreground]]) => [id.toLowerCase(), { symbol, background, foreground }]));
 
   function report(key, message) {
     if (logged.has(key)) return;
@@ -206,13 +214,13 @@
     const item = records.get(key);
     if (!item) return;
     records.delete(key);
-    item.overlay.removeFromSuperview();
+    try { item.overlay.removeFromSuperview(); }
+    catch (_) { report("cleanup", "an overlay was already detached."); }
   }
 
   function mountIcon(view, key) {
     const area = settings.primary || settings.fallback ? areaFor(view) : null;
-    if (!area || !read(view, "window") || read(view, "isHidden") || read(view, "isDragging")
-      || (area === "dock" && !settings.dockIcons) || (area === "library" && !settings.libraryIcons)) {
+    if (!area || (area === "dock" && !settings.dockIcons) || (area === "library" && !settings.libraryIcons)) {
       clear(iconRecords, key);
       return;
     }
@@ -220,18 +228,37 @@
     const id = applicationId(view);
     const primary = settings.primary?.get(id);
     const entry = primary === undefined ? settings.fallback?.get(id) : primary;
-    const image = entry && imageFor(entry);
-    const host = image ? imageHost(view) : null;
-    const rect = bounds(host, 18, 220);
-    const progress = Number(read(host, "progressPercent"));
-    if (!rect || read(host, "isHidden") || (progress > 0 && progress < 1)) {
+    if (!id || !entry) {
       clear(iconRecords, key);
       return;
     }
-
     let record = iconRecords.get(key);
-    if (!record || !same(record.owner, view) || !same(record.host, host)) {
+    if (record && (record.id !== id || !same(record.owner, view))) {
       clear(iconRecords, key);
+      record = null;
+    }
+    if (!read(view, "window") || read(view, "isHidden") || read(view, "isDragging")) return;
+    const host = imageHost(view);
+    if (!host) return;
+    const progress = Number(read(host, "progressPercent"));
+    if (progress > 0 && progress < 1) {
+      clear(iconRecords, key);
+      return;
+    }
+    let anchor = host;
+    for (let depth = 0; anchor && depth < 5 && !same(read(anchor, "superview"), view); depth += 1) anchor = read(anchor, "superview");
+    if (!anchor || !same(read(anchor, "superview"), view)) return;
+    const nativeFrame = read(view, "iconImageFrame");
+    const directFrame = same(anchor, host) ? read(host, "frame") : null;
+    const rect = [nativeFrame, directFrame].find(frame => Array.isArray(frame) && frame.length === 4 && frame.every(Number.isFinite)
+      && frame[2] >= 18 && frame[2] <= 220 && frame[3] >= 18 && frame[3] <= 220);
+    if (!rect) return;
+    const image = imageFor(entry);
+    if (!image) {
+      clear(iconRecords, key);
+      return;
+    }
+    if (!record) {
       const overlay = passive(viewClass.new());
       const art = imageViewClass.new();
       art.setUserInteractionEnabled_(false);
@@ -239,18 +266,13 @@
       art.setContentMode_(1);
       overlay.setClipsToBounds_(true);
       overlay.addSubview_(art);
-      record = { owner: view, host, overlay, art };
+      record = { owner: view, id, overlay, art };
       iconRecords.set(key, record);
     }
     const { overlay, art } = record;
-    const nativeArt = read(host, "iconLayerView");
-    if (!same(read(overlay, "superview"), host) || !same(record.nativeArt, nativeArt)) {
-      if (isKind(nativeArt, "UIView") && same(read(nativeArt, "superview"), host)) {
-        host.insertSubview_aboveSubview_(overlay, nativeArt);
-      } else {
-        host.addSubview_(overlay);
-      }
-      record.nativeArt = nativeArt;
+    if (!same(read(overlay, "superview"), view) || !same(record.anchor, anchor)) {
+      view.insertSubview_aboveSubview_(overlay, anchor);
+      record.anchor = anchor;
     }
     const edge = Math.min(rect[2], rect[3]);
     const nativeRadius = Number(read(view, "iconImageCornerRadius"));
@@ -317,56 +339,54 @@
     for (const key of dockRecords.keys()) if (!seen.has(key)) clear(dockRecords, key);
   }
 
-  function sweep() {
-    if (!active) return;
+  function sweep(reset = false) {
+    if (!active || (sweepRunning && !reset)) return;
+    const generation = ++sweepGeneration;
     installHooks();
-    const seen = new Set();
-    if (settings.primary || settings.fallback) {
-      for (const view of views(iconClassName)) {
-        const key = view.hash();
-        seen.add(key);
-        safelyMount(view, key);
-      }
-    }
-    for (const key of iconRecords.keys()) if (!seen.has(key)) clear(iconRecords, key);
     try { tintDock(); }
     catch (_) {
       for (const key of dockRecords.keys()) clear(dockRecords, key);
       report("dock-failed", "the dock backdrop is unavailable on this build.");
     }
-  }
-
-  function follow(view) {
-    if (!active || !(settings.primary || settings.fallback) || queuedIcons.length >= 100) return;
-    queuedIcons.push(view);
-    if (scheduled) return;
-    scheduled = true;
-    after(0.06, () => {
-      scheduled = false;
-      const pending = queuedIcons.splice(0, queuedIcons.length);
-      const seen = new Set();
-      for (const icon of pending) {
-        const key = icon.hash();
-        if (seen.has(key)) continue;
-        seen.add(key);
-        safelyMount(icon, key);
+    if (!settings.primary && !settings.fallback) {
+      for (const key of iconRecords.keys()) clear(iconRecords, key);
+      sweepRunning = false;
+      return;
+    }
+    const icons = views(iconClassName);
+    const seen = new Set();
+    let index = 0;
+    sweepRunning = true;
+    function batch() {
+      if (!active || generation !== sweepGeneration) return;
+      const end = Math.min(index + 12, icons.length);
+      for (; index < end; index += 1) {
+        const view = icons[index];
+        try {
+          const key = view.hash();
+          seen.add(key);
+          safelyMount(view, key);
+        } catch (_) { report("detached", "an icon view became unavailable during refresh."); }
       }
-    });
+      if (index < icons.length) after(0.12, batch);
+      else {
+        for (const [key, record] of iconRecords) {
+          if (!seen.has(key) && !read(record.owner, "window")) clear(iconRecords, key);
+        }
+        sweepRunning = false;
+      }
+    }
+    batch();
   }
 
   function installHooks() {
     if (hooksInstalled || !cls(iconClassName)) return;
     hooksInstalled = true;
-    for (const selector of ["didMoveToWindow", "_updateIconImageViewAnimated:"]) {
-      hook(iconClassName, selector, (view, original) => {
-        const result = original();
-        follow(view);
-        return result;
-      });
-    }
     hook(iconClassName, "prepareForReuse", (view, original) => {
-      clear(iconRecords, view.hash());
-      return original();
+      const result = original();
+      try { clear(iconRecords, view.hash()); }
+      catch (_) { report("reuse", "a recycled icon view was already detached."); }
+      return result;
     });
   }
 
@@ -382,25 +402,25 @@
       imageBackground: hex(pref("imageBackground"), "131A29"),
       dockTint: pref("dockTint") ? color(hex(pref("dockColor"), "757BFF"), Number.isFinite(opacity) ? Math.min(100, Math.max(0, opacity)) / 100 : 0.24) : null
     };
-    sweep();
+    sweep(true);
   }
 
   if (!viewClass || !imageViewClass || !imageClass || !colorClass) {
     log("NeonBoard: UIKit views are unavailable.");
     return;
   }
-  log("NeonBoard 0.1.0: running on iOS " + device.system + ".");
+  log("NeonBoard 0.1.1: running on iOS " + device.system + ".");
   onPrefs(refreshSettings);
   onSwitch(enabled => {
     active = enabled;
     if (enabled) refreshSettings();
     else {
-      queuedIcons.length = 0;
-      scheduled = false;
+      sweepGeneration += 1;
+      sweepRunning = false;
       for (const key of iconRecords.keys()) clear(iconRecords, key);
       for (const key of dockRecords.keys()) clear(dockRecords, key);
     }
   });
   refreshSettings();
-  every(4, sweep);
+  every(5, () => sweep());
 })();
