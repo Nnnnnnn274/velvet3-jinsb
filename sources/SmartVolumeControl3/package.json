@@ -1,0 +1,23 @@
+{
+  "id": "eu.midkin.smartvolumecontrol3.jinsb",
+  "name": "SmartVolumeControl3 for jinsb",
+  "version": "0.1.0",
+  "author": "midkin",
+  "section": "Volume HUD",
+  "description": "Customize the hardware volume HUD with Pill, Meter, and Rail layouts, adjustable glass and opacity, and dismissal timing. Experimental port targeting iOS 27.0.1.",
+  "prefs": [
+    { "key": "style", "title": "HUD style", "kind": "choice", "options": ["Pill", "Meter", "Rail"], "default": "Pill" },
+    { "key": "position", "title": "HUD position", "kind": "choice", "options": ["Automatic", "Top", "Bottom", "Left", "Right", "Center"], "default": "Automatic" },
+    { "key": "skin", "title": "HUD skin", "kind": "choice", "options": ["System", "Light", "Dark", "OLED"], "default": "System" },
+    { "key": "background", "title": "Background material", "kind": "choice", "options": ["Tint only", "Liquid Glass", "Clear glass"], "default": "Tint only" },
+    { "key": "opacity", "title": "Background tint opacity (%)", "kind": "slider", "min": 0, "max": 100, "step": 1, "default": 88 },
+    { "key": "accent", "title": "Meter accent (#RRGGBB)", "kind": "text", "default": "" },
+    { "key": "percent", "title": "Show volume percentage", "kind": "switch", "default": true },
+    { "key": "duration", "title": "Dismiss after (seconds)", "kind": "slider", "min": 0.6, "max": 5, "step": 0.1, "default": 1.8 },
+    { "key": "keepStock", "title": "Keep the system volume HUD visible", "kind": "switch", "default": false },
+    { "key": "lockScreen", "title": "Show when iOS presents the Lock Screen HUD", "kind": "switch", "default": true },
+    { "key": "haptics", "title": "Haptic feedback when volume changes", "kind": "switch", "default": false },
+    { "key": "steps", "title": "Volume steps (0 uses system)", "kind": "slider", "min": 0, "max": 48, "step": 1, "default": 0 },
+    { "kind": "note", "title": "Volume-step overrides require the system step methods to be available." }
+  ]
+}

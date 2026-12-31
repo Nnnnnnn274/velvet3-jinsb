@@ -1,6 +1,6 @@
 {
  "name": "Velvet 3 for jinsb",
- "description": "Notification, Control Center, and Lock Screen styling for iOS 27.0.1.",
+ "description": "Notification, Control Center, Lock Screen, and volume HUD styling for iOS 27.0.1.",
  "packages": [
   {
    "id": "com.belubruh123.velvet3.jinsb",
@@ -31,6 +31,16 @@
    "section": "Lock Screen",
    "file": "packages/com.tr3tol.flexclock.jinsb-0.1.0.json",
    "sha256": "2a5f9c4018a07476df468bb7a892758db98e058ece0bc3f1912b8f6559a3c410"
+  },
+  {
+   "id": "eu.midkin.smartvolumecontrol3.jinsb",
+   "name": "SmartVolumeControl3 for jinsb",
+   "version": "0.1.0",
+   "author": "midkin",
+   "description": "Customize the hardware volume HUD with Pill, Meter, and Rail layouts, adjustable glass and opacity, and dismissal timing. Experimental port targeting iOS 27.0.1.",
+   "section": "Volume HUD",
+   "file": "packages/eu.midkin.smartvolumecontrol3.jinsb-0.1.0.json",
+   "sha256": "d5beba98c091fcd9dd27b4f5e47f4d0821b0264188aa23bb37d1e655ad3c7cc1"
   }
  ]
 }

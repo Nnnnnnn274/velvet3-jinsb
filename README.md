@@ -1,8 +1,8 @@
 # Velvet 3 for jinsb
 
-Notification, Control Center, and Lock Screen styling for jinsb on iOS 27.0.1.
+Notification, Control Center, Lock Screen, and volume HUD styling for jinsb on iOS 27.0.1.
 
-Add this URL in the **Sources** tab of jinsb, then install **Velvet 3 for jinsb**, **Magma Evo for jinsb**, or **FlexClock for jinsb**.
+Add this URL in the **Sources** tab of jinsb, then install the tweak you want from the Sources list.
 
 ```text
 https://raw.githubusercontent.com/Nnnnnnn274/velvet3-jinsb/main/repo.json
@@ -29,3 +29,9 @@ Based on [Magma Evo by NoisyFlake](https://github.com/waruhachi/MagmaEvo/tree/86
 Refresh the same feed, install **FlexClock for jinsb**, and enable it under **Tweaks**. Swipe down to show the Lock Screen while jinsb is open, then try locking and waking the iPhone. The default **Amber** pack shows animated amber digits. If the script stops refreshing, the stock clock should return within 12 seconds.
 
 See [FlexClock source, custom pack instructions, and build steps](sources/FlexClock/README.md) and its [GPL-3.0 license](sources/FlexClock/LICENSE). FlexClock was adapted from [tr3tol's source](https://github.com/tr3tol/FlexClock/tree/d83bab703d5ea2b99c4cbbc574a1ad53b43e4d55) and uses original digit artwork.
+
+## Test SmartVolumeControl3 0.1.0
+
+Refresh the same feed, install **SmartVolumeControl3 for jinsb**, and enable it under **Tweaks**. Press a hardware volume button while the iPhone is unlocked. The default **Pill** appears near the top with a meter and percentage. **Meter** and **Rail** are the other two styles.
+
+See the [settings and test instructions](sources/SmartVolumeControl3/README.md) and [MIT license](sources/SmartVolumeControl3/LICENSE). The package passed simulated checks and still needs an iPhone test.
