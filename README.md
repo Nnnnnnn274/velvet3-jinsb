@@ -1,8 +1,8 @@
 # Velvet 3 for jinsb
 
-Notification and Control Center styling for jinsb on iOS 27.0.1.
+Notification, Control Center, and Lock Screen styling for jinsb on iOS 27.0.1.
 
-Add this URL in the **Sources** tab of jinsb, then install **Velvet 3 for jinsb** or **Magma Evo for jinsb**.
+Add this URL in the **Sources** tab of jinsb, then install **Velvet 3 for jinsb**, **Magma Evo for jinsb**, or **FlexClock for jinsb**.
 
 ```text
 https://raw.githubusercontent.com/Nnnnnnn274/velvet3-jinsb/main/repo.json
@@ -23,3 +23,9 @@ Refresh the same feed and install **Magma Evo for jinsb**. Enable it under **Twe
 The package passed simulated checks. iPhone rendering and the compatibility of individual Control Center views still need testing.
 
 Based on [Magma Evo by NoisyFlake](https://github.com/waruhachi/MagmaEvo/tree/86035b8). See [LICENSE](LICENSE).
+
+## Test FlexClock 0.1.0
+
+Refresh the same feed, install **FlexClock for jinsb**, and enable it under **Tweaks**. Swipe down to show the Lock Screen while jinsb is open, then try locking and waking the iPhone. The default **Amber** pack shows animated amber digits. If the script stops refreshing, the stock clock should return within 12 seconds.
+
+See [FlexClock source, custom pack instructions, and build steps](sources/FlexClock/README.md) and its [GPL-3.0 license](sources/FlexClock/LICENSE). FlexClock was adapted from [tr3tol's source](https://github.com/tr3tol/FlexClock/tree/d83bab703d5ea2b99c4cbbc574a1ad53b43e4d55) and uses original digit artwork.

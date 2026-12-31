@@ -1,6 +1,6 @@
 {
  "name": "Velvet 3 for jinsb",
- "description": "Notification and Control Center styling for iOS 27.0.1.",
+ "description": "Notification, Control Center, and Lock Screen styling for iOS 27.0.1.",
  "packages": [
   {
    "id": "com.belubruh123.velvet3.jinsb",
@@ -21,6 +21,16 @@
    "section": "Control Center",
    "file": "packages/com.noisyflake.magmaevo.jinsb-0.1.0.json",
    "sha256": "fcb93c479db34c8ef5ad168f77bf1ea42f26c25f36157b2badc8c68745e77f2e"
+  },
+  {
+   "id": "com.tr3tol.flexclock.jinsb",
+   "name": "FlexClock for jinsb",
+   "version": "0.1.0",
+   "author": "tr3tol",
+   "description": "Replace the Lock Screen clock with animated image digits, including custom PNG packs. Experimental port targeting iOS 27.0.1.",
+   "section": "Lock Screen",
+   "file": "packages/com.tr3tol.flexclock.jinsb-0.1.0.json",
+   "sha256": "2a5f9c4018a07476df468bb7a892758db98e058ece0bc3f1912b8f6559a3c410"
   }
  ]
 }
