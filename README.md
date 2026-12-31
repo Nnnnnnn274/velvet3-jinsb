@@ -1,6 +1,6 @@
 # Velvet 3 for jinsb
 
-Notification, Control Center, Lock Screen, and volume HUD styling for jinsb on iOS 27.0.1.
+Notification, Control Center, Lock Screen, volume HUD, and App Switcher tweaks for jinsb on iOS 27.0.1.
 
 Add this URL in the **Sources** tab of jinsb, then install the tweak you want from the Sources list.
 
@@ -35,3 +35,9 @@ See [FlexClock source, custom pack instructions, and build steps](sources/FlexCl
 Refresh the same feed, install **SmartVolumeControl3 for jinsb**, and enable it under **Tweaks**. Press a hardware volume button while the iPhone is unlocked. The default **Pill** appears near the top with a meter and percentage. **Meter** and **Rail** are the other two styles.
 
 See the [settings and test instructions](sources/SmartVolumeControl3/README.md) and [MIT license](sources/SmartVolumeControl3/LICENSE). The package passed simulated checks and still needs an iPhone test.
+
+## Test Vaon 0.1.0
+
+Refresh the same feed, install **Vaon for jinsb**, and enable it under **Tweaks**. Open the App Switcher and look for the battery strip at the bottom. Connect an accessory that appears in the system Batteries widget to check its level in the strip.
+
+See the [Vaon settings and test instructions](sources/Vaon/README.md) and [MIT license](sources/Vaon/LICENSE).

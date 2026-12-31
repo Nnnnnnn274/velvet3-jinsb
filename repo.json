@@ -1,6 +1,6 @@
 {
  "name": "Velvet 3 for jinsb",
- "description": "Notification, Control Center, Lock Screen, and volume HUD styling for iOS 27.0.1.",
+ "description": "Notification, Control Center, Lock Screen, volume HUD, and App Switcher tweaks for iOS 27.0.1.",
  "packages": [
   {
    "id": "com.belubruh123.velvet3.jinsb",
@@ -41,6 +41,16 @@
    "section": "Volume HUD",
    "file": "packages/eu.midkin.smartvolumecontrol3.jinsb-0.1.0.json",
    "sha256": "d5beba98c091fcd9dd27b4f5e47f4d0821b0264188aa23bb37d1e655ad3c7cc1"
+  },
+  {
+   "id": "com.atar13.vaon.jinsb",
+   "name": "Vaon for jinsb",
+   "version": "0.1.0",
+   "author": "atar13, SingleKeycap",
+   "description": "Show iPhone and accessory battery levels in the App Switcher, with charging rings and last-seen levels. Experimental port targeting iOS 27.0.1.",
+   "section": "App Switcher",
+   "file": "packages/com.atar13.vaon.jinsb-0.1.0.json",
+   "sha256": "110648e4608888d449fdd994c337a088100da06aaa1aa5526f7bce03b2873526"
   }
  ]
 }

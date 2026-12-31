@@ -1,0 +1,25 @@
+{
+  "id": "com.atar13.vaon.jinsb",
+  "name": "Vaon for jinsb",
+  "version": "0.1.0",
+  "author": "atar13, SingleKeycap",
+  "section": "App Switcher",
+  "description": "Show iPhone and accessory battery levels in the App Switcher, with charging rings and last-seen levels. Experimental port targeting iOS 27.0.1.",
+  "prefs": [
+    { "key": "phone", "title": "Show this device's battery", "kind": "switch", "default": true },
+    { "key": "history", "title": "Show last-seen disconnected accessories", "kind": "switch", "default": true },
+    { "key": "names", "title": "Show device names", "kind": "switch", "default": true },
+    { "key": "percent", "title": "Show battery percentages", "kind": "switch", "default": true },
+    { "key": "chargingPulse", "title": "Pulse the ring while charging", "kind": "switch", "default": true },
+    { "key": "position", "title": "Battery strip position", "kind": "choice", "options": ["Bottom", "Top"], "default": "Bottom" },
+    { "key": "size", "title": "Device card width (pt)", "kind": "slider", "min": 54, "max": 108, "step": 1, "default": 74 },
+    { "key": "gap", "title": "Spacing between devices (pt)", "kind": "slider", "min": 2, "max": 26, "step": 1, "default": 8 },
+    { "key": "offsetX", "title": "Horizontal offset (pt)", "kind": "slider", "min": -80, "max": 80, "step": 1, "default": 0 },
+    { "key": "offsetY", "title": "Vertical offset (pt)", "kind": "slider", "min": -80, "max": 80, "step": 1, "default": 0 },
+    { "key": "opacity", "title": "Background tint opacity (%)", "kind": "slider", "min": 0, "max": 100, "step": 1, "default": 76 },
+    { "key": "background", "title": "Background material", "kind": "choice", "options": ["Tint only", "Liquid Glass", "Clear glass"], "default": "Tint only" },
+    { "key": "accent", "title": "Connected ring color (#RRGGBB)", "kind": "text", "default": "" },
+    { "key": "layout", "title": "App Switcher layout", "kind": "choice", "options": ["System", "Grid"], "default": "System" },
+    { "kind": "note", "title": "Grid uses the native layout when available. Change it with the App Switcher closed." }
+  ]
+}
